@@ -1,4 +1,5 @@
 import beamer
+import beamer_mapper
 import qr_reader
 # import hand_tracking  # später: Schritt per Geste bestätigen
 
@@ -36,6 +37,11 @@ VARIANTEN = {
 def main():
     qr_text = qr_reader.read_qr_code()
     if not isinstance(qr_text, str):
+        return
+
+    # Spezialfall: Strg+D im QR-Reader (oder ein QR-Code mit dem Text "BeamerMapper")
+    if qr_text == qr_reader.BEAMER_MAPPER:
+        beamer_mapper.BeamerMapper().run()
         return
 
     variante = VARIANTEN.get(qr_text)

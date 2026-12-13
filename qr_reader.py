@@ -14,6 +14,10 @@ from camera import open_camera
 ULTRALYTICS_LOGGER.setLevel(logging.ERROR)
 
 ESC_KEY = 27
+CTRL_D_KEY = 4  # Strg+D liefert in OpenCV das Steuerzeichen 0x04
+
+# Sonder-Rückgabewert von read_qr_code(): BeamerMapper starten statt Montage
+BEAMER_MAPPER = "BeamerMapper"
 
 # "n" = kleinstes Modell: etwa doppelt so schnell wie der Standard "s"
 qreader = QReader(model_size="n")
@@ -76,7 +80,8 @@ class _QRWorker:
 def read_qr_code(camera_index=0):
     """Öffnet die Kamera und gibt den Text des ersten erkannten QR-Codes zurück.
 
-    Gibt None zurück, wenn mit ESC abgebrochen wurde.
+    Gibt None zurück, wenn mit ESC abgebrochen wurde, und BEAMER_MAPPER,
+    wenn Strg+D gedrückt wurde.
     """
     worker = _QRWorker()  # zuerst starten: lädt das Modell parallel zur Kamera
     camera = open_camera(camera_index)
@@ -93,12 +98,18 @@ def read_qr_code(camera_index=0):
             worker.submit(frame)
 
             preview = frame.copy()
-            cv2.putText(preview, "QR-Code in die Kamera halten ...  (ESC = Abbruch)",
+            cv2.putText(preview, "QR-Code in die Kamera halten ...",
                         (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
+            cv2.putText(preview, "ESC = Abbruch   Strg+D = BeamerMapper",
+                        (10, 55), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1)
             cv2.imshow("QR_Reader", preview)
-            if cv2.waitKey(1) & 0xFF == ESC_KEY:
+            key = cv2.waitKey(1) & 0xFF
+            if key == ESC_KEY:
                 print("QR-Scan abgebrochen.")
                 return None
+            if key == CTRL_D_KEY:
+                print("BeamerMapper aktiviert.")
+                return BEAMER_MAPPER
     finally:
         worker.stop()
         camera.release()
