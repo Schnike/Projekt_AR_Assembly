@@ -6,8 +6,8 @@ Ablauf:
 
 1. **QR-Code scannen**: Die Kamera erkennt den QR-Code des Werkstücks und wählt damit die passende Produktvariante.
 2. **Arbeitsschritte anzeigen**: Das Beamer-Fenster zeigt die Montageschritte nacheinander an, danach einen Fertig-Bildschirm.
-3. **Per Geste weiterschalten**: Die Hand- und Gestenerkennung (MediaPipe) läuft im Hintergrund. 👍 heißt nächster Schritt, 👎 heißt vorheriger Schritt. Alternativ geht das auch mit der Tastatur.
-4. **BeamerMapper** (Spezialmodus): Hier misst man von Hand ein, wie das Beamerbild auf der Werkbank liegt.
+3. **Hand-Tracking**: Die Hand- und Gestenerkennung (MediaPipe) läuft im Hintergrund. 👍 heißt nächster Schritt, 👎 heißt vorheriger Schritt. Als Alternativ kann alles mit Tastatur gesteuert werden.
+4. **BeamerMapper**: Hiermit kann man die Projizierungen an die Montagewerbank anpassen.
 
 ## Voraussetzungen
 
@@ -159,12 +159,6 @@ Das Ergebnis landet in `mapping.json` und wird beim nächsten Start wieder gelad
 
 Die Pixelwerte gelten für die gespeicherte Fenstergröße. Deshalb immer in derselben Auflösung messen, am besten im Vollbild.
 
-## Technische Hinweise
-
-- **Multi-Threading:** Gestenerkennung (`HandTracker`) und QR-Erkennung (`_QRWorker`) laufen in eigenen Threads, damit Kamerabild und Beamer-Fenster flüssig bleiben. tkinter ist nicht thread-sicher. Erkannte Gesten gehen deshalb über eine `queue.Queue` an das Beamer-Fenster, das sie alle 50 ms abholt.
-- **QR-Erkennung:** QReader mit dem kleinen Modell `"n"` braucht etwa 200 ms pro Bild. Beim ersten Aufruf lädt QReader sein Modell, das dauert ein paar Sekunden.
-- **Kamera:** `camera.py` öffnet die Kamera unter Windows über DirectShow mit 640×480 bei 30 FPS, MJPG und einem Puffer von 1 Bild. Das geht schneller und hat weniger Verzögerung.
-- Das Hand-Tracking-Fenster zeigt unten links die aktuelle **FPS**-Zahl.
 
 ## Erkannte Gesten (Standardmodell)
 
